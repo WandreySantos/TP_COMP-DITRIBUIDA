@@ -1,0 +1,7 @@
+# config.py
+
+N_CITIES = 35
+MAP_SEED = 2026
+POP_SIZE = 150
+
+CHECKPOINTS = [0, 50, 250, 750]

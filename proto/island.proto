@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package island;
+
+service IslandService {
+  // Recebe migrantes de outro nó
+  rpc Migrate (MigrateRequest) returns (MigrateReply);
+  // Verifica se o nó está vivo (usado na detecção de falhas)
+  rpc Heartbeat (HeartbeatRequest) returns (HeartbeatReply);
+  // Pede o melhor indivíduo atual do nó
+  rpc GetBest (GetBestRequest) returns (GetBestReply);
+  // Eleição Bully: pergunta a um nó de ID maior se ele está vivo
+  rpc Election (ElectionRequest) returns (ElectionReply);
+  // Eleição Bully: anuncia quem é o novo líder
+  rpc Coordinator (CoordinatorRequest) returns (CoordinatorReply);
+  // [Entrega 2] Controle de réplicas: líder (primário) envia a melhor rota global
+  rpc ReplicateBest (ReplicaUpdate) returns (ReplicaAck);
+  // [Entrega 2] Novo líder pede a réplica de cada nó para recuperar o estado
+  rpc GetReplica (GetReplicaRequest) returns (ReplicaUpdate);
+}
+
+message Route {
+  repeated int32 cities = 1;
+  double distance = 2;
+}
+
+message MigrateRequest {
+  string sender_id = 1;
+  repeated Route migrants = 2;
+}
+message MigrateReply { bool accepted = 1; }
+
+message HeartbeatRequest { string sender_id = 1; }
+message HeartbeatReply {
+  string node_id = 1;
+  bool alive = 2;
+}
+
+message GetBestRequest {}
+message GetBestReply {
+  Route best = 1;
+  int32 generation = 2;
+}
+
+message ElectionRequest { int32 sender_id = 1; }
+message ElectionReply { bool ok = 1; }
+
+message CoordinatorRequest { int32 leader_id = 1; }
+message CoordinatorReply { bool ack = 1; }
+
+message ReplicaUpdate {
+  int32 version = 1;     // número de versão (cresce a cada atualização)
+  int32 leader_id = 2;   // quem gravou essa versão
+  Route best = 3;        // melhor rota global
+}
+message ReplicaAck {
+  bool ack = 1;
+  int32 version = 2;     // versão que o nó tem após a operação
+}
+message GetReplicaRequest { int32 sender_id = 1; }
